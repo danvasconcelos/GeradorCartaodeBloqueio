@@ -1,14 +1,28 @@
 // Banco de dados em memória do App
 let employees = [];
-let uploadedPhotos = {}; // Mapeamento inteligente de chaves -> dados base64 da foto
+let uploadedPhotos = {};
+let selectedEmployeeIds = new Set(); // Armazena múltiplos IDs selecionados
+
+const toggleBtn = document.getElementById('toggleAdvancedBtn');
+const advancedSection = document.getElementById('advancedSection');
+
+if (toggleBtn && advancedSection) {
+    toggleBtn.addEventListener('click', () => {
+        const isHidden = advancedSection.classList.contains('hidden-section');
+        advancedSection.classList.toggle('hidden-section', !isHidden);
+        toggleBtn.textContent = isHidden
+            ? '➖ Ocultar Cadastro Individual e Lista'
+            : '➕ Mostrar Cadastro Individual e Lista';
+    });
+}
 
 // 1. PROCESSAMENTO DA PLANILHA CSV (Leitura em lote)
-document.getElementById('csvInput').addEventListener('change', function(e) {
+document.getElementById('csvInput').addEventListener('change', function (e) {
     const file = e.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = function(event) {
+    reader.onload = function (event) {
         const text = event.target.result;
         processCSVData(text);
     };
@@ -19,13 +33,10 @@ function processCSVData(text) {
     const lines = text.split(/\r?\n/);
     if (lines.length < 2) return;
 
-    // Identificação dinâmica de delimitador (, ou ;) comum em Excel brasileiro
     const headerLine = lines[0];
     const delimiter = headerLine.split(';').length > headerLine.split(',').length ? ';' : ',';
-    
-    // Limpa aspas e normaliza cabeçalhos para caixa baixa
     const headers = headerLine.split(delimiter).map(h => h.trim().toLowerCase().replace(/["']/g, ''));
-    
+
     let loadedCount = 0;
 
     for (let i = 1; i < lines.length; i++) {
@@ -33,15 +44,14 @@ function processCSVData(text) {
 
         const currentLine = lines[i].split(delimiter).map(v => v.trim().replace(/["']/g, ''));
         const rowData = {};
-        
+
         headers.forEach((header, index) => {
             rowData[header] = currentLine[index] || '';
         });
 
-        // Valida se a linha tem dados mínimos estruturais
         if (rowData.nome || rowData.matricula_cpf) {
             const checkTrue = (val) => val && val.toLowerCase() === 'sim';
-            
+
             const newEmp = {
                 id: Date.now() + i,
                 nome: rowData.nome || '',
@@ -49,7 +59,7 @@ function processCSVData(text) {
                 empresa: rowData.empresa || '',
                 setor: rowData.setor || 'OPERACIONAL',
                 contato: rowData.contato || '',
-                foto_original: rowData.foto || '', // referência da célula da planilha
+                foto_original: rowData.foto || '',
                 auth: {
                     ebd: checkTrue(rowData.ebd),
                     sb: checkTrue(rowData.sb),
@@ -68,20 +78,19 @@ function processCSVData(text) {
     updatePreview();
 }
 
-// 2. MOTOR DE ASSOCIAÇÃO MASSIVA DE FOTOS (Por CPF/Matrícula, Nome ou Célula da Planilha)
-document.getElementById('photoInput').addEventListener('change', function(e) {
+// 2. MOTOR DE ASSOCIAÇÃO MASSIVA DE FOTOS
+document.getElementById('photoInput').addEventListener('change', function (e) {
     const files = e.target.files;
     let processed = 0;
 
     for (let file of files) {
-        const fullFileName = file.name.toLowerCase().trim(); // ex: "10234567890.jpg"
-        const nameWithoutExt = fullFileName.substring(0, fullFileName.lastIndexOf('.')).trim(); // ex: "10234567890"
+        const fullFileName = file.name.toLowerCase().trim();
+        const nameWithoutExt = fullFileName.substring(0, fullFileName.lastIndexOf('.')).trim();
 
         const reader = new FileReader();
-        reader.onload = function(event) {
+        reader.onload = function (event) {
             const base64Data = event.target.result;
-            
-            // Alimenta o dicionário global indexando por todas as chaves possíveis de busca
+
             uploadedPhotos[fullFileName] = base64Data;
             uploadedPhotos[nameWithoutExt] = base64Data;
 
@@ -96,26 +105,24 @@ document.getElementById('photoInput').addEventListener('change', function(e) {
     }
 });
 
-// Mecanismo de busca inteligente para renderizar a imagem correta no cartão
 function getEmployeePhoto(emp) {
     const keyMatricula = emp.matricula.toString().toLowerCase().trim();
     const keyNome = emp.nome.toLowerCase().trim();
     const keyFotoPlanilha = emp.foto_original ? emp.foto_original.toLowerCase().trim() : '';
     const keyFotoPlanilhaSemExt = keyFotoPlanilha.substring(0, keyFotoPlanilha.lastIndexOf('.')).trim();
 
-    // Sequência de varredura prioritária
     if (uploadedPhotos[keyMatricula]) return uploadedPhotos[keyMatricula];
     if (uploadedPhotos[keyNome]) return uploadedPhotos[keyNome];
     if (keyFotoPlanilha && uploadedPhotos[keyFotoPlanilha]) return uploadedPhotos[keyFotoPlanilha];
     if (keyFotoPlanilhaSemExt && uploadedPhotos[keyFotoPlanilhaSemExt]) return uploadedPhotos[keyFotoPlanilhaSemExt];
-    
+
     return null;
 }
 
-// 3. INCLUSÃO INDIVIDUAL (Inalterada)
-document.getElementById('employeeForm').addEventListener('submit', function(e) {
+// 3. INCLUSÃO INDIVIDUAL
+document.getElementById('employeeForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    
+
     const newEmp = {
         id: Date.now(),
         nome: document.getElementById('empNome').value,
@@ -136,33 +143,63 @@ document.getElementById('employeeForm').addEventListener('submit', function(e) {
     employees.push(newEmp);
     this.reset();
     document.getElementById('empSetor').value = "OPERACIONAL";
-    
+
     renderEmployeeList();
     updatePreview();
 });
 
+// 4. RENDERIZAÇÃO DA LISTA COM MULTI-SELEÇÃO
 function renderEmployeeList() {
     const listContainer = document.getElementById('employeeList');
     document.getElementById('empCount').innerText = employees.length;
     listContainer.innerHTML = '';
-    
+
     employees.forEach(emp => {
         const item = document.createElement('div');
-        item.className = 'employee-item';
-        
+        const isSelected = selectedEmployeeIds.has(emp.id);
+
+        item.className = `employee-item ${isSelected ? 'selected' : ''}`;
+
         const fotoVinculada = getEmployeePhoto(emp) ? '📷 OK' : '⚠️ S/ Foto';
-        item.innerHTML = `<div><strong>${emp.nome}</strong><br><small>ID: ${emp.matricula} | ${fotoVinculada}</small></div>`;
-        
+
+        item.innerHTML = `
+            <div style="display:flex; align-items:center; gap:8px;">
+                <input type="checkbox" ${isSelected ? 'checked' : ''} style="cursor:pointer;" onclick="event.stopPropagation(); toggleEmployeeSelection(${emp.id});">
+                <div>
+                    <strong>${emp.nome}</strong><br>
+                    <small>ID: ${emp.matricula} | ${fotoVinculada}</small>
+                </div>
+            </div>
+        `;
+
         item.onclick = () => {
-            document.querySelectorAll('.employee-item').forEach(i => i.classList.remove('selected'));
-            item.classList.add('selected');
-            updatePreview(emp.id);
+            toggleEmployeeSelection(emp.id);
         };
         listContainer.appendChild(item);
     });
 }
 
-// 4. MÁSCARA PADRÃO DE GERAÇÃO (Frente e Verso Alinhadas à Imagem)
+function toggleEmployeeSelection(id) {
+    if (selectedEmployeeIds.has(id)) {
+        selectedEmployeeIds.delete(id);
+    } else {
+        selectedEmployeeIds.add(id);
+    }
+    renderEmployeeList();
+    updatePreview();
+}
+
+function selectAllEmployees(select) {
+    if (select) {
+        employees.forEach(emp => selectedEmployeeIds.add(emp.id));
+    } else {
+        selectedEmployeeIds.clear();
+    }
+    renderEmployeeList();
+    updatePreview();
+}
+
+// 5. MÁSCARA PADRÃO DE GERAÇÃO (Frente e Verso CR-80)
 function createCardHTML(emp, side) {
     const fotoDataUrl = getEmployeePhoto(emp);
 
@@ -175,7 +212,7 @@ function createCardHTML(emp, side) {
                         <div class="header-subtext">EQUIPAMENTO TRAVADO<br>PARA MINHA SEGURANÇA</div>
                     </div>
                     <div class="photo-box">
-                        ${fotoDataUrl ? `<img src="${fotoDataUrl}">` : `<div class="photo-placeholder">FALTA CARREGAR FOTO: <br>${emp.matricula || emp.nome}</div>`}
+                        ${fotoDataUrl ? `<img src="${fotoDataUrl}">` : `<div class="photo-placeholder">SEM FOTO:<br>${emp.matricula || emp.nome}</div>`}
                     </div>
                     <div class="card-data-fields">
                         <div class="data-row"><strong>NOME:</strong> ${emp.nome}</div>
@@ -224,33 +261,41 @@ function createCardHTML(emp, side) {
     }
 }
 
-function updatePreview(singleId = null) {
+// 6. ATUALIZAR PRÉ-VISUALIZAÇÃO
+function updatePreview() {
     const previewArea = document.getElementById('previewArea');
     previewArea.innerHTML = '';
 
     let listToRender = employees;
-    if (singleId) {
-        listToRender = employees.filter(e => e.id === singleId);
+
+    // Se houver itens selecionados via checkbox, exibe somente eles
+    if (selectedEmployeeIds.size > 0) {
+        listToRender = employees.filter(e => selectedEmployeeIds.has(e.id));
     }
 
     if (listToRender.length === 0) {
-        previewArea.innerHTML = `<div class="no-print" style="color:#666; text-align:center; padding-top:100px; width:100%;">Nenhum cartão para exibir.</div>`;
+        previewArea.innerHTML = `<div class="no-print" style="color:#666; text-align:center; padding-top:100px; width:100%;">Nenhum colaborador carregado ou selecionado para visualização.</div>`;
         return;
     }
 
     listToRender.forEach(emp => {
-        previewArea.innerHTML += createCardHTML(emp, 'front');
-        previewArea.innerHTML += createCardHTML(emp, 'back');
+        let pairHtml = `<div class="card-pair">`;
+        pairHtml += createCardHTML(emp, 'front');
+        pairHtml += createCardHTML(emp, 'back');
+        pairHtml += `</div>`;
+
+        previewArea.innerHTML += pairHtml;
     });
 }
 
+// 7. IMPRESSÃO DOS SELECIONADOS
 function printSelected() {
-    const selected = document.querySelector('.employee-item.selected');
-    if(!selected && employees.length > 0) {
-        alert("Por favor, selecione um funcionário na lista lateral para imprimir individualmente.");
+    if (selectedEmployeeIds.size === 0) {
+        alert("Por favor, selecione ao menos um funcionário na lista lateral usando as caixas de seleção.");
         return;
     }
-    window.print();
+    updatePreview();
+    setTimeout(() => { window.print(); }, 300);
 }
 
 function printAll() {
@@ -258,6 +303,8 @@ function printAll() {
         alert("A lista está vazia. Carregue uma planilha CSV primeiro.");
         return;
     }
-    updatePreview(); 
+    selectedEmployeeIds.clear(); // Limpa seleções para exibir todos
+    renderEmployeeList();
+    updatePreview();
     setTimeout(() => { window.print(); }, 300);
 }
