@@ -4,106 +4,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de Cartão de Bloqueio RAC 04</title>
+    <title>Gerador de Cartão de Bloqueio RAC 04 - PRO 040948</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <header class="header-ui">
-        <h1>Sistema Gerador de Cartão de Bloqueio RAC 04 - Padrão Vale</h1>
-        <p>Emissão de Cartões de Bloqueio para Empresas Contratadas e Vale</p>
+        <h1>Sistema Gerador de Cartão de Bloqueio RAC 04 - Padrão PRO 040948</h1>
+        <p>Emissão de Cartões de Identificação e Bloqueio de Segurança</p>
     </header>
 
     <div class="main-container">
 
-        <aside class="panel no-print">
+        <aside class="panel no-print" aria-label="Painel de Controle e Controles">
 
-            <h2>1. Importação em Lote (CSV)</h2>
-            <div class="form-group">
-                <label for="csvInput">Planilha de Empregados (.csv)</label>
-                <input type="file" id="csvInput" accept=".csv" class="btn btn-secondary" style="background:#4a5568;">
-                <small style="color:#666; font-size:0.75rem; display:block; margin-top:2px;">Aceita formato padrão com
-                    separador ( , ) ou ( ; )</small>
-            </div>
+            <section class="panel-section">
+                <h2>1. Importação em Lote (CSV)</h2>
+                <div class="form-group">
+                    <label for="csvInput">Planilha de Empregados (.csv)</label>
+                    <input type="file" id="csvInput" accept=".csv" class="btn btn-dark">
+                    <small class="help-text">Aceita formato padrão com separador ( , ) ou ( ; )</small>
+                </div>
+            </section>
 
-            <h2>2. Upload de Fotos</h2>
-            <div class="form-group">
-                <label for="photoInput">Fotos dos Empregados</label>
-                <input type="file" id="photoInput" multiple accept="image/*" class="btn btn-secondary"
-                    style="background:#6c757d;">
-                <small style="color:#666; font-size:0.75rem; display:block; margin-top:2px;">Vincula por: CPF/Matrícula,
-                    Nome Completo ou nome listado na planilha.</small>
-            </div>
+            <section class="panel-section">
+                <h2>2. Upload de Fotos</h2>
+                <div class="form-group">
+                    <label for="photoInput">Fotos dos Empregados</label>
+                    <input type="file" id="photoInput" multiple accept="image/*" class="btn btn-secondary">
+                    <small class="help-text">Vincula por: CPF/Matrícula, Nome Completo ou nome listado na planilha.</small>
+                </div>
+            </section>
 
-            <button type="button" id="toggleAdvancedBtn" class="btn btn-secondary"
-                style="background: #5a67d8; margin-top: 10px; margin-bottom: 15px; font-size: 0.85rem;">
+            <button type="button" id="toggleAdvancedBtn" class="btn btn-indigo" aria-expanded="false" aria-controls="advancedSection">
                 ➕ Mostrar Cadastro Individual e Lista
             </button>
 
             <div id="advancedSection" class="hidden-section">
-                <h2>3. Cadastro Individual</h2>
-                <form id="employeeForm">
-                    <div class="form-group">
-                        <label for="empNome">Nome Completo</label>
-                        <input type="text" id="empNome" placeholder="Ex: João Silva Vasconcelos">
-                    </div>
-                    <div class="form-group">
-                        <label for="empMatricula">Matrícula / CPF</label>
-                        <input type="text" id="empMatricula" placeholder="Ex: 102030">
-                    </div>
-                    <div class="form-group">
-                        <label for="empSetor">Setor / Área</label>
-                        <input type="text" id="empSetor" value="OPERACIONAL">
-                    </div>
-                    <div class="form-group">
-                        <label for="empEmpresa">Empresa Contratada</label>
-                        <input type="text" id="empEmpresa" placeholder="Ex: DPCV Engenharia">
-                    </div>
-                    <div class="form-group">
-                        <label for="empContato">Contato</label>
-                        <input type="text" id="empContato" placeholder="Ex: (27) 99999-9999">
+                <section class="panel-section">
+                    <h2>3. Cadastro Individual</h2>
+                    <form id="employeeForm">
+                        <div class="form-group">
+                            <label for="empNome">Nome Completo</label>
+                            <input type="text" id="empNome" placeholder="Ex: João Silva Vasconcelos" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="empMatricula">Matrícula / CPF</label>
+                            <input type="text" id="empMatricula" placeholder="Ex: 01525225" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="empSetor">Setor / Sup.</label>
+                            <input type="text" id="empSetor" value="OPERACIONAL">
+                        </div>
+                        <div class="form-group">
+                            <label for="empEmpresa">Empresa</label>
+                            <input type="text" id="empEmpresa" placeholder="Ex: Vale S.A.">
+                        </div>
+                        <div class="form-group">
+                            <label for="empContato">Contato</label>
+                            <input type="text" id="empContato" placeholder="Ex: (27) 99999-9999">
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="authEBD"> EBD - Executante de Bloqueio e Desbloqueio</label>
+                            <label><input type="checkbox" id="authSB"> SB - Solicitante de Bloqueio</label>
+                            <label><input type="checkbox" id="authLD"> LD - Líder de Bloqueio</label>
+                            <label><input type="checkbox" id="authOB"> OB - Oficial de Bloqueio</label>
+                            <label><input type="checkbox" id="authES"> ES - Executante de Serviço</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Incluir Individual</button>
+                    </form>
+                </section>
+
+                <section class="panel-section">
+                    <h2>4. Lista de Empregados (<span id="empCount">0</span>)</h2>
+                    <div class="action-bar">
+                        <button type="button" id="selectAllBtn" class="btn btn-secondary btn-sm">Selecionar Todos</button>
+                        <button type="button" id="deselectAllBtn" class="btn btn-secondary btn-sm">Desmarcar Todos</button>
                     </div>
 
-                    <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:15px; font-size:0.85rem;">
-                        <label><input type="checkbox" id="authEBD"> EBD - Executante Bloqueio</label>
-                        <label><input type="checkbox" id="authSB"> SB - Solicitante de Bloqueio</label>
-                        <label><input type="checkbox" id="authLB"> LB - Líder de Bloqueio</label>
-                        <label><input type="checkbox" id="authOB"> OB - Oficial de Bloqueio</label>
-                        <label><input type="checkbox" id="authES"> ES - Executante de Serviço</label>
-                    </div>
-
-                    <button type="submit" class="btn">Incluir Individual</button>
-                </form>
-
-                <h2>4. Lista de Empregados (<span id="empCount">0</span>)</h2>
-                <div style="display: flex; gap: 5px; margin-bottom: 8px;">
-                    <button type="button" class="btn btn-secondary" onclick="selectAllEmployees(true)"
-                        style="padding: 4px 8px; font-size: 0.75rem;">Selecionar Todos</button>
-                    <button type="button" class="btn btn-secondary" onclick="selectAllEmployees(false)"
-                        style="padding: 4px 8px; font-size: 0.75rem;">Desmarcar Todos</button>
-                </div>
-
-                <div class="employee-list" id="employeeList"></div>
+                    <ul class="employee-list" id="employeeList" aria-label="Lista de colaboradores cadastrados"></ul>
+                </section>
             </div>
 
-            <button class="btn" style="background:#28a745; margin-top:15px;" onclick="printAll()">Imprimir Todos (4 por
-                Pág.)</button>
-            <button class="btn btn-secondary" onclick="printSelected()">Imprimir Selecionado</button>
-
-
+            <button type="button" id="printAllBtn" class="btn btn-success">Imprimir Todos</button>
+            <button type="button" id="printSelectedBtn" class="btn btn-secondary">Imprimir Selecionados</button>
 
         </aside>
 
         <main>
-            <h2 class="no-print" style="margin-bottom:15px; color:#444; font-size:1.4rem;">Pré-visualização (Pronto para
-                Impressão)</h2>
+            <h2 class="no-print preview-title">Pré-visualização (Pronto para Impressão)</h2>
 
-            <div class="preview-area" id="previewArea">
-                <div class="no-print" style="color:#666; text-align:center; padding-top:100px; width:100%;">
+            <section class="preview-area" id="previewArea" aria-live="polite">
+                <div class="no-print empty-preview">
                     Nenhum empregado carregado ou selecionado para visualização.
                 </div>
-            </div>
+            </section>
         </main>
 
     </div>
